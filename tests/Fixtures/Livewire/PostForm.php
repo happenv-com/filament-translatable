@@ -73,12 +73,12 @@ class PostForm extends Component implements HasActions, HasSchemas
                 Textarea::make('content'),
             ]);
 
-        if (static::$configureTranslationsUsing) {
+        if (static::$configureTranslationsUsing instanceof Closure) {
             (static::$configureTranslationsUsing)($translations);
         }
 
         return $schema
-            ->components(static::$componentsUsing ? (static::$componentsUsing)($translations) : [
+            ->components(static::$componentsUsing instanceof Closure ? (static::$componentsUsing)($translations) : [
                 TextInput::make('author'),
                 $translations,
             ])
