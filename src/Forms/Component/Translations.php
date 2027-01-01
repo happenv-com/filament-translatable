@@ -254,7 +254,44 @@ class Translations extends Tabs
                     continue;
                 }
 
+                if ($this->isSerializationHidden($record, $attribute) && $this->isHiddenWithAncestors($field)) {
+                    continue;
+                }
+
                 $field->rawState($driver->getTranslationFromRecord($record, $attribute, $locale));
+            }
+        }
+    }
+
+    /**
+     * Whether the model keeps the attribute out of its array form (`$hidden` / `$visible`),
+     * which is also what keeps an attribute out of the form state in Filament.
+     */
+    protected function isSerializationHidden(Model $record, string $attribute): bool
+    {
+        $visible = $record->getVisible();
+
+        return in_array($attribute, $record->getHidden(), true)
+            || (($visible !== []) && ! in_array($attribute, $visible, true));
+    }
+
+    protected function isHiddenWithAncestors(Component $component): bool
+    {
+        while (true) {
+            if ($component->isHidden()) {
+                return true;
+            }
+
+            $schema = $component->getContainer();
+
+            if ($schema->isHidden()) {
+                return true;
+            }
+
+            $component = $schema->getParentComponent();
+
+            if (! $component instanceof Component) {
+                return false;
             }
         }
     }
