@@ -146,7 +146,7 @@ TextInput::make('name')->translatable(configureUsing: fn (Translations $t) => $t
 
 ## Gotchas
 
-- **Loading:** a field whose state is already set (e.g. by `mutateFormDataBeforeFill()` or `fill([...])`) is not overwritten from the record. A missing locale stays empty; there is no fallback to the default locale.
+- **Loading:** a field whose state is already set (e.g. by `mutateFormDataBeforeFill()` or `fill([...])`) is not overwritten from the record. A missing locale stays empty; there is no fallback to the default locale. A hidden field is not loaded when its attribute is in the model's `$hidden` (or missing from a non-empty `$visible`); if such a field can become visible later, set its state in `mutateFormDataBeforeFill()`.
 - **Repeaters:** inside a relationship repeater each item's own record is read. Inside a JSON repeater (no relationship) the parent page's record is never read; item state comes only from the JSON.
 - **Flags** are `vendor/filament-translatable/flags/{code}.svg`, published by `php artisan vendor:publish --provider="Happenv\FilamentTranslatable\FilamentTranslatableServiceProvider" --tag=public`, not by `filament:assets`. Region codes have no file of their own (`pt_BR.svg` does not exist): pass a `Locale` with an explicit flag, `new Locale('pt_BR', 'Português (Brasil)', 'vendor/filament-translatable/flags/br.svg')`. Flags are hidden by default (`displayFlagsInLocaleLabels()`).
 - Locale labels are HTML-escaped and prefixed/suffixed field labels are plain strings; do not pass HTML in them.

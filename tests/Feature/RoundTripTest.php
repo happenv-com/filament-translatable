@@ -1,11 +1,15 @@
 <?php
 
 use Astrotomic\Translatable\Translatable;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Happenv\FilamentTranslatable\Enums\TranslationMode;
+use Happenv\FilamentTranslatable\Forms\Component\Translations;
 use Happenv\FilamentTranslatable\Tests\Fixtures\Livewire\PostForm;
 use Happenv\FilamentTranslatable\Tests\Fixtures\Models\AstrotomicPost;
 use Happenv\FilamentTranslatable\Tests\Fixtures\Posts;
 use Happenv\FilamentTranslatable\Traits\AstrotomicTranslatable;
+use Illuminate\Database\Eloquent\Model;
 
 use function Pest\Livewire\livewire;
 
@@ -79,3 +83,46 @@ it('works with the original Astrotomic trait and keeps serialization untouched',
 
     expect(array_keys($record->toArray()))->not->toContain('title:en', 'title:pl');
 });
+
+it('keeps translations of a hidden model attribute out of the state of a hidden field', function (TranslationMode $mode, Closure $content): void {
+    $record = Posts::create($mode, ['title' => ['en' => 'Hello'], 'content' => ['en' => 'Internal']]);
+
+    Posts::modelClass($mode)::retrieved(fn (Model $model): Model => $model->makeHidden(['content']));
+
+    PostForm::$configureTranslationsUsing = fn (Translations $t): Translations => $t->schema([
+        TextInput::make('title'),
+        $content(),
+    ]);
+
+    $data = livewire(PostForm::class, ['mode' => $mode->value, 'recordId' => $record->getKey()])
+        ->assertDontSeeHtml('Internal')
+        ->get('data');
+
+    expect(data_get($data, Posts::fieldName($mode, 'title', 'en')))->toBe('Hello')
+        ->and(data_get($data, Posts::fieldName($mode, 'content', 'en')))->toBeNull();
+})->with('drivers')->with([
+    'hidden field' => [fn (): TextInput => TextInput::make('content')->hidden()],
+    'field in a hidden section' => [fn (): Section => Section::make()->hidden()->schema([TextInput::make('content')])],
+]);
+
+it('still loads translations of a hidden model attribute into a visible field', function (TranslationMode $mode): void {
+    $record = Posts::create($mode, ['content' => ['en' => 'Internal']]);
+
+    Posts::modelClass($mode)::retrieved(fn (Model $model): Model => $model->makeHidden(['content']));
+
+    $data = livewire(PostForm::class, ['mode' => $mode->value, 'recordId' => $record->getKey()])->get('data');
+
+    expect(data_get($data, Posts::fieldName($mode, 'content', 'en')))->toBe('Internal');
+})->with('drivers');
+
+it('still loads translations of other attributes into a hidden field', function (TranslationMode $mode): void {
+    $record = Posts::create($mode, ['content' => ['en' => 'Body']]);
+
+    PostForm::$configureTranslationsUsing = fn (Translations $t): Translations => $t->schema([
+        TextInput::make('content')->hidden(),
+    ]);
+
+    $data = livewire(PostForm::class, ['mode' => $mode->value, 'recordId' => $record->getKey()])->get('data');
+
+    expect(data_get($data, Posts::fieldName($mode, 'content', 'en')))->toBe('Body');
+})->with('drivers');
