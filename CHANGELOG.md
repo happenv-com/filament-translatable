@@ -2,6 +2,23 @@
 
 All notable changes to `filament-translatable` are documented in this file. Each section is written automatically from the GitHub release notes when a release is published — do not edit it by hand.
 
+## v5.0.5 - 2027-01-01
+
+<!-- Release notes generated using configuration in .github/release.yml at 5.x -->
+### What's Changed
+
+#### Dependencies
+
+* chore(deps): bump the github-actions group with 2 updates by @dependabot[bot] in https://github.com/happenv-com/filament-translatable/pull/49
+* chore(deps): bump trufflesecurity/trufflehog from 3.99.8 to 3.99.9 in the github-actions group by @dependabot[bot] in https://github.com/happenv-com/filament-translatable/pull/52
+
+#### Other
+
+* fix: keep translations of hidden model attributes out of hidden fields by @webard in https://github.com/happenv-com/filament-translatable/pull/58
+* test: check fixture closures explicitly for the current Rector by @webard in https://github.com/happenv-com/filament-translatable/pull/59
+
+**Full Changelog**: https://github.com/happenv-com/filament-translatable/compare/v5.0.4...v5.0.5
+
 ## v5.0.4 - 2026-11-11
 
 <!-- Release notes generated using configuration in .github/release.yml at 5.x -->
