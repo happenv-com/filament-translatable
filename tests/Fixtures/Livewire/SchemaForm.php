@@ -35,7 +35,7 @@ class SchemaForm extends Component implements HasActions, HasSchemas
     public function form(Schema $schema): Schema
     {
         return $schema
-            ->components(static::$componentsUsing ? (static::$componentsUsing)() : [])
+            ->components(static::$componentsUsing instanceof Closure ? (static::$componentsUsing)() : [])
             ->statePath('data');
     }
 
